@@ -1,0 +1,18 @@
+﻿
+# ARK SYSTEM - Local development
+.backups/
+*.backup-*
+*.bak-*
+*.log
+
+# Credentials
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+
+# Temporary files
+node_modules/
+.DS_Store
+Thumbs.db
