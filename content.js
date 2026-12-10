@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const existing = document.getElementById("ark-translate-host");
 
   if (existing) {
@@ -34,7 +34,7 @@
 
   frame.src = panelUrl.href;
   frame.title = "ARK Translate";
-  frame.setAttribute("allow", "translator; language-detector; language-model");
+  frame.setAttribute("allow", "translator; language-detector");
 
   Object.assign(frame.style, {
     width: "100%",
@@ -122,8 +122,3 @@
 
   window.addEventListener("message", handleMessage);
 })();
-
-
-
-
-

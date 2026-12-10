@@ -16,3 +16,8 @@
 node_modules/
 .DS_Store
 Thumbs.db
+/data/linguistics/raw/
+/data/linguistics/db/
+__pycache__/
+
+/.runtime/

@@ -210,3 +210,63 @@ textarea {
   margin: 5px 0;
 }
 
+
+/* ARK-TRN-0074 */
+
+.ark-dictionary {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.ark-dictionary summary {
+    cursor: pointer;
+    padding: 8px 0;
+    color: #a5b4fc;
+}
+
+.ark-dictionary-body {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ark-dictionary-entry {
+    margin: 8px 0 14px;
+    padding: 8px;
+    border: 1px solid rgba(128,128,128,.2);
+    border-radius: 8px;
+}
+
+.ark-dictionary-entry p {
+    margin: 5px 0;
+}
+
+.ark-dictionary-entry small,
+.ark-dictionary-meta {
+    opacity: .7;
+    font-size: 10px;
+}
+
+.ark-dictionary-entry em {
+    display: block;
+    opacity: .85;
+}
+
+.ark-dictionary-entry a {
+    display: block;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #a5b4fc;
+}
+
+
+/* ARK-TRN-0076 */
+
+.ark-dictionary-example-translation {
+    opacity: .75;
+    font-size: 11px;
+    margin-top: 4px;
+}
+

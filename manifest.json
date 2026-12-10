@@ -1,8 +1,8 @@
 ﻿{
     "manifest_version":  3,
     "name":  "ARK Translate",
-    "version":  "1.0.0",
-    "description":  "Tradutor universal com compreensao contextual e IA local.",
+    "version":  "1.0.1",
+    "description":  "Tradutor universal com compreensao contextual via IA local Ollama.",
     "permissions":  [
                         "storage",
                         "activeTab",
@@ -36,8 +36,8 @@
                   "32":  "icons/icon32.png",
                   "48":  "icons/icon48.png",
                   "128":  "icons/icon128.png"
-              }
+              },
+    "host_permissions":  [
+                             "http://127.0.0.1/*"
+                         ]
 }
-
-
-

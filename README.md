@@ -1,4 +1,4 @@
-﻿# ARK Translate
+# ARK Translate
 
 Tradutor flutuante desenvolvido pela ARK SYSTEM.
 
@@ -48,3 +48,76 @@ Language processing uses Chrome built-in APIs.
 - Fullscreen support
 
 Developed by ARK SYSTEM.
+
+---
+
+## Version 1.0.1
+
+### Local contextual intelligence
+
+- Qwen3.5 9B through Ollama.
+- Contextual interpretation of words and sentences.
+- Local GPU inference when supported.
+- Contextual response caching.
+- No paid external AI API required.
+
+### Linguistic dictionary
+
+- English and Japanese linguistic database.
+- 1,699,191 imported lexical records.
+- Indexed SQLite searches.
+- Read-only database access.
+- On-demand expandable dictionary.
+- Automatic translation of English definitions.
+- Wiktionary source attribution.
+
+### Windows integration
+
+Local services:
+
+- Ollama: 127.0.0.1:11434
+- ARK Linguistic API: 127.0.0.1:11435
+
+Both services can be started automatically through
+Windows Task Scheduler using standard user privileges.
+
+Requirements:
+
+- Compatible Google Chrome installation.
+- Python 3.12 or compatible version.
+- Ollama installed separately.
+- Qwen model: qwen3.5:9b-q4_K_M.
+- Imported linguistic SQLite database.
+
+The extension identifier must match the permitted
+origin configured in the local services.
+
+### Security
+
+- Manifest V3.
+- Localhost-only service configuration.
+- Restricted browser origins.
+- Parameterized SQLite queries.
+- Read-only linguistic database.
+- Input and concurrency limits.
+- Stale translation protection.
+- Local speech synthesis.
+
+CORS restrictions do not constitute authentication.
+Local applications may still access local services.
+
+### Known limitations
+
+- AI-generated interpretations may contain errors.
+- Japanese morphological analysis is limited.
+- Dictionary results may include unrelated meanings.
+- Some translations may fall back to their original language.
+- Initial model loading may take longer than subsequent requests.
+- Installation requires local service configuration.
+
+### Third-party components
+
+See THIRD_PARTY_NOTICES.md.
+
+Model weights, raw linguistic datasets and derived SQLite
+databases are not distributed with this repository.
