@@ -24,14 +24,14 @@ const $ = (id) => document.getElementById(id);
 
 const languages = {
   en: "English",
-  pt: "PortuguÃªs",
-  ja: "æ—¥æœ¬èªž",
-  es: "EspaÃ±ol",
-  fr: "FranÃ§ais",
+  pt: "Português",
+  ja: "日本語",
+  es: "Español",
+  fr: "Français",
   de: "Deutsch",
   vi: "Tiáº¿ng Viá»‡t",
-  ko: "í•œêµ­ì–´",
-  zh: "ä¸­æ–‡",
+  ko: "한국어",
+  zh: "ä¸­文",
   it: "Italiano"
 };
 
@@ -132,13 +132,13 @@ function languageName(code) {
 
 async function detectLanguage(text) {
   if (!("LanguageDetector" in self)) {
-    throw new Error("DetecÃ§Ã£o automÃ¡tica de idioma nÃ£o disponÃ­vel neste navegador.");
+    throw new Error("Detecção automática de idioma não disponível neste navegador.");
   }
 
   const availability = await LanguageDetector.availability();
 
   if (availability === "unavailable") {
-    throw new Error("O detector de idioma nÃ£o estÃ¡ disponÃ­vel neste navegador.");
+    throw new Error("O detector de idioma não está disponível neste navegador.");
   }
 
   const detector = await LanguageDetector.create();
@@ -146,7 +146,7 @@ async function detectLanguage(text) {
   detector.destroy();
 
   if (!results || !results.length || !results[0].detectedLanguage) {
-    throw new Error("NÃ£o foi possÃ­vel detectar o idioma.");
+    throw new Error("Não foi possível detectar o idioma.");
   }
 
   return results[0].detectedLanguage;
@@ -222,13 +222,13 @@ $("translate").onclick = async () => {
     if (sourceLanguage === targetLanguage) {
       $("output").textContent = text;
       $("context").textContent =
-        "Os idiomas sÃ£o iguais. Idioma detectado/selecionado: " +
+        "Os idiomas são iguais. Idioma detectado/selecionado: " +
         languageName(sourceLanguage) + ".";
       return;
     }
 
     if (!("Translator" in self)) {
-      throw new Error("API Translator indisponÃ­vel neste navegador.");
+      throw new Error("API Translator indisponível neste navegador.");
     }
 
     const options = {
@@ -242,9 +242,9 @@ $("translate").onclick = async () => {
 
     if (availability === "unavailable") {
       throw new Error(
-        "Este par de idiomas nÃ£o estÃ¡ disponÃ­vel. Detectado: " +
+        "Este par de idiomas não está disponível. Detectado: " +
         languageName(sourceLanguage) +
-        " â†’ " +
+        " → " +
         languageName(targetLanguage) + "."
       );
     }
@@ -954,7 +954,7 @@ function arkFindVoice(language) {
   );
 }
 
-function arkSpeak(text, language, rate = 1) {
+function arkSpeakWindows(text, language, rate = 1) {
   if (!text) {
     arkSpeechStatus("Nenhum texto para reproduzir.");
     return;
@@ -1073,3 +1073,628 @@ if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   });
 }
+
+
+/* ARK-TRN-0093 - Keyboard shortcut */
+
+window.addEventListener("message", (event) => {
+
+  if (!arkParentOrigin) return;
+  if (event.source !== window.parent) return;
+  if (event.origin !== arkParentOrigin) return;
+  if (event.data?.type !== "ARK_TOGGLE_MINIMIZE") return;
+
+  $("minimize").click();
+});
+
+
+/* ARK-TRN-0093 - Voice input */
+
+const arkVoiceButton = $("voice-input");
+const arkVoiceStatus = $("voice-status");
+
+const ArkRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let arkRecognition = null;
+
+function arkVoiceMessage(message) {
+  arkVoiceStatus.textContent = message;
+}
+
+function arkResetVoice() {
+  arkRecognition = null;
+  arkVoiceButton.classList.remove("recording");
+  arkVoiceButton.textContent = "\uD83C\uDFA4 Falar";
+}
+
+arkVoiceButton.addEventListener("click", () => {
+
+  if (arkRecognition) {
+    arkRecognition.stop();
+    return;
+  }
+
+  if (!ArkRecognition) {
+    arkVoiceMessage("Reconhecimento de voz indisponivel.");
+    return;
+  }
+
+  let language = sourceSelect.value;
+
+  if (language === "auto") {
+    arkVoiceMessage("Selecione o idioma antes de falar.");
+    sourceSelect.focus();
+    return;
+  }
+
+  const recognition = new ArkRecognition();
+
+  recognition.lang = arkVoiceLocales[language] || language;
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  const original = $("input").value;
+
+  arkRecognition = recognition;
+
+  recognition.onstart = () => {
+
+    if (arkRecognition !== recognition) return;
+
+    arkVoiceButton.classList.add("recording");
+
+    arkVoiceButton.textContent =
+      "\u23F9 Parar";
+
+    arkVoiceMessage("Ouvindo...");
+  };
+
+  recognition.onresult = (event) => {
+
+    if (arkRecognition !== recognition) return;
+
+    let transcript = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript + " ";
+    }
+
+    $("input").value = transcript.trim().slice(0, 500);
+
+    $("input").dispatchEvent(
+      new Event("input", { bubbles: true })
+    );
+  };
+
+  recognition.onerror = (event) => {
+
+    if (arkRecognition !== recognition) return;
+
+    if (!$("input").value.trim()) {
+      $("input").value = original;
+    }
+
+    const messages = {
+      "not-allowed": "Permita o acesso ao microfone.",
+      "audio-capture": "Microfone indisponivel.",
+      "no-speech": "Nenhuma fala detectada.",
+      "network": "Falha de rede no reconhecimento.",
+      "language-not-supported": "Idioma indisponivel.",
+      "service-not-allowed": "Servico de voz bloqueado."
+    };
+
+    arkVoiceMessage(
+      messages[event.error] ||
+      "Falha no reconhecimento: " + event.error
+    );
+  };
+
+  recognition.onend = () => {
+
+    if (arkRecognition !== recognition) return;
+
+    if (arkVoiceStatus.textContent === "Ouvindo...") {
+      arkVoiceMessage("Concluido.");
+    }
+
+    arkResetVoice();
+  };
+
+  try {
+
+    arkStopPlayback();
+    recognition.start();
+
+  } catch (error) {
+
+    arkResetVoice();
+
+    arkVoiceMessage(
+      "Microfone: " + error.message
+    );
+  }
+});
+
+function arkCancelVoice() {
+
+  const recognition = arkRecognition;
+
+  if (!recognition) return;
+
+  arkResetVoice();
+  recognition.abort();
+  arkVoiceMessage("");
+}
+
+sourceSelect.addEventListener("change", arkCancelVoice);
+
+$("swap").addEventListener("click", arkCancelVoice);
+
+$("close").addEventListener("click", arkCancelVoice);
+
+$("minimize").addEventListener("click", arkCancelVoice);
+
+window.addEventListener("pagehide", arkCancelVoice);
+
+
+/* ARK-TRN-0105 - Neural voice integration */
+
+const arkVoiceURL = "http://127.0.0.1:11436";
+
+const arkEnglishVoices = new Set([
+    "af_heart", "af_aoede", "af_bella",
+    "af_sarah", "am_adam", "am_liam",
+    "am_puck", "am_santa",
+    "bf_isabella", "bm_lewis"
+]);
+
+const arkVoiceDefaults = {
+    engine: "neural",
+    en: "af_heart",
+    ja: "jf_alpha",
+    speed: 1,
+    slow: 0.6
+};
+
+let arkVoicePrefs = { ...arkVoiceDefaults };
+
+let arkAudio = null;
+let arkAudioURL = null;
+let arkAudioRequest = null;
+let arkPlaybackID = 0;
+
+function arkStopPlayback() {
+
+    arkPlaybackID++;
+
+    if (arkAudioRequest) {
+        arkAudioRequest.abort();
+        arkAudioRequest = null;
+    }
+
+    if (arkAudio) {
+        arkAudio.onended = null;
+        arkAudio.onerror = null;
+        arkAudio.pause();
+        arkAudio.removeAttribute("src");
+        arkAudio.load();
+        arkAudio = null;
+    }
+
+    if (arkAudioURL) {
+        URL.revokeObjectURL(arkAudioURL);
+        arkAudioURL = null;
+    }
+
+    arkUtterance = null;
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    arkSpeechStatus("");
+    $("ark-settings-status").textContent = "";
+}
+
+function arkVoiceMessageStatus(message) {
+    arkSpeechStatus(message);
+    $("ark-settings-status").textContent = message;
+}
+
+async function arkSpeak(text, language, rate = 1) {
+
+    arkStopPlayback();
+
+    const id = arkPlaybackID;
+
+    text = String(text || "").trim();
+
+    if (!text) {
+        arkVoiceMessageStatus("Nenhum texto para reproduzir.");
+        return;
+    }
+
+    language = String(language || "")
+        .toLowerCase().split("-")[0];
+
+    const speed = rate < 1
+        ? arkVoicePrefs.slow
+        : arkVoicePrefs.speed;
+
+    const neural = (
+        arkVoicePrefs.engine === "neural" &&
+        ["en", "ja"].includes(language) &&
+        Array.from(text).length <= 500
+    );
+
+    if (!neural) {
+        arkSpeakWindows(text, language, speed);
+        return;
+    }
+
+    const controller = new AbortController();
+    arkAudioRequest = controller;
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        30000
+    );
+
+    try {
+
+        arkVoiceMessageStatus("Gerando audio neural...");
+
+        const response = await fetch(
+            arkVoiceURL + "/speak",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    text,
+                    language,
+                    voice: arkVoicePrefs[language],
+                    speed: 1.0
+                }),
+                signal: controller.signal,
+                credentials: "omit",
+                cache: "no-store",
+                redirect: "error"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const blob = await response.blob();
+
+        if (
+            blob.type !== "audio/wav" ||
+            blob.size < 44 ||
+            blob.size > 64 * 1024 * 1024
+        ) {
+            throw new Error("Invalid audio");
+        }
+
+        if (id !== arkPlaybackID) return;
+
+
+        // ARK-TRN-0115 - WAV leading silence
+        const original = await blob.arrayBuffer();
+        const view = new DataView(original);
+
+        let offset = 12;
+        let format = null;
+        let dataOffset = null;
+        let dataSize = 0;
+
+        while (offset + 8 <= original.byteLength) {
+
+            const chunk = String.fromCharCode(
+                ...new Uint8Array(original, offset, 4)
+            );
+
+            const size = view.getUint32(offset + 4, true);
+
+            if (offset + 8 + size > original.byteLength) {
+                break;
+            }
+
+            if (chunk === "fmt " && size >= 16) {
+                format = {
+                    type: view.getUint16(offset + 8, true),
+                    channels: view.getUint16(offset + 10, true),
+                    rate: view.getUint32(offset + 12, true),
+                    align: view.getUint16(offset + 20, true),
+                    bits: view.getUint16(offset + 22, true)
+                };
+            }
+
+            if (chunk === "data") {
+                dataOffset = offset;
+                dataSize = size;
+                break;
+            }
+
+            offset += 8 + size + (size % 2);
+        }
+
+        let playbackBlob = blob;
+
+        if (
+            format &&
+            format.type === 1 &&
+            format.bits === 16 &&
+            format.align > 0 &&
+            dataOffset !== null
+        ) {
+
+            const padding = Math.round(
+                format.rate * 0.30
+            ) * format.align;
+
+            const position = dataOffset + 8;
+
+            const padded = new Uint8Array(
+                original.byteLength + padding
+            );
+
+            padded.set(
+                new Uint8Array(original, 0, position)
+            );
+
+            padded.set(
+                new Uint8Array(original, position),
+                position + padding
+            );
+
+            const header = new DataView(padded.buffer);
+
+            header.setUint32(
+                4, padded.byteLength - 8, true
+            );
+
+            header.setUint32(
+                dataOffset + 4, dataSize + padding, true
+            );
+
+            playbackBlob = new Blob(
+                [padded], { type: "audio/wav" }
+            );
+        }
+
+        if (id !== arkPlaybackID) return;
+
+        arkAudioURL = URL.createObjectURL(playbackBlob);
+
+
+        const audio = new Audio(arkAudioURL);
+
+        // ARK-TRN-0109 - Preserve natural pronunciation
+        audio.preservesPitch = true;
+        audio.defaultPlaybackRate = speed;
+        audio.playbackRate = speed;
+
+        arkAudio = audio;
+
+        audio.onended = () => {
+            if (id === arkPlaybackID) {
+                arkStopPlayback();
+            }
+        };
+
+        audio.onerror = () => {
+            if (id === arkPlaybackID) {
+                arkStopPlayback();
+                arkVoiceMessageStatus("Falha ao reproduzir audio.");
+            }
+        };
+
+        console.info("[ARK VOICE]", {
+            engine: "kokoro-onnx",
+            voice: arkVoicePrefs[language],
+            language,
+            synthesisSpeed: 1.0,
+            playbackSpeed: audio.playbackRate,
+            cache: response.headers.get("X-ARK-Cache"),
+            audioBytes: blob.size
+        });
+
+        await audio.play();
+
+        if (id === arkPlaybackID) {
+            arkVoiceMessageStatus(
+                "ARK Voice | " +
+                arkVoicePrefs[language] +
+                " | " + speed.toFixed(2) + "x"
+            );
+        }
+
+    } catch (error) {
+
+        if (id !== arkPlaybackID) return;
+
+        arkStopPlayback();
+
+        // ARK-TRN-0113 - Explicit neural failure
+        console.error("[ARK VOICE] Playback failed:", error);
+
+        arkVoiceMessageStatus(
+            "Falha neural: " + error.message
+        );
+
+    } finally {
+
+        clearTimeout(timeout);
+
+        if (arkAudioRequest === controller) {
+            arkAudioRequest = null;
+        }
+    }
+}
+
+function arkRenderVoicePrefs() {
+
+    $("ark-voice-engine").value = arkVoicePrefs.engine;
+    $("ark-english-voice").value = arkVoicePrefs.en;
+    $("ark-japanese-voice").value = arkVoicePrefs.ja;
+
+    $("ark-voice-speed").value = arkVoicePrefs.speed;
+    $("ark-slow-speed").value = arkVoicePrefs.slow;
+
+    $("ark-speed-value").textContent =
+        arkVoicePrefs.speed.toFixed(2) + "x";
+
+    $("ark-slow-value").textContent =
+        arkVoicePrefs.slow.toFixed(2) + "x";
+
+    $("ark-neural-settings").hidden =
+        arkVoicePrefs.engine !== "neural";
+}
+
+chrome.storage.local.get(
+    ["arkVoicePreferences"],
+    ({ arkVoicePreferences: saved }) => {
+
+        if (chrome.runtime.lastError) return;
+
+        if (saved && typeof saved === "object") {
+
+            if (["neural", "windows"].includes(saved.engine)) {
+                arkVoicePrefs.engine = saved.engine;
+            }
+
+            if (arkEnglishVoices.has(saved.en)) {
+                arkVoicePrefs.en = saved.en;
+            }
+
+            if (
+                Number.isFinite(saved.speed) &&
+                saved.speed >= 0.5 &&
+                saved.speed <= 1.5
+            ) {
+                arkVoicePrefs.speed = saved.speed;
+            }
+
+            if (
+                Number.isFinite(saved.slow) &&
+                saved.slow >= 0.5 &&
+                saved.slow <= 1
+            ) {
+                arkVoicePrefs.slow = saved.slow;
+            }
+        }
+
+        arkRenderVoicePrefs();
+    }
+);
+
+function arkSaveVoicePrefs() {
+
+    arkVoicePrefs = {
+        engine: $("ark-voice-engine").value,
+        en: $("ark-english-voice").value,
+        ja: "jf_alpha",
+        speed: Number($("ark-voice-speed").value),
+        slow: Number($("ark-slow-speed").value)
+    };
+
+    chrome.storage.local.set({
+        arkVoicePreferences: arkVoicePrefs
+    }, () => {
+        if (chrome.runtime.lastError) {
+            $("ark-settings-status").textContent =
+                "Falha ao salvar preferencias.";
+        }
+    });
+
+    arkRenderVoicePrefs();
+}
+
+[
+    "ark-voice-engine",
+    "ark-english-voice",
+    "ark-japanese-voice",
+    "ark-voice-speed",
+    "ark-slow-speed"
+].forEach(name => {
+
+    $(name).addEventListener("change", arkSaveVoicePrefs);
+
+});
+
+$("ark-voice-speed").addEventListener("input", () => {
+    $("ark-speed-value").textContent =
+        Number($("ark-voice-speed").value).toFixed(2) + "x";
+});
+
+$("ark-slow-speed").addEventListener("input", () => {
+    $("ark-slow-value").textContent =
+        Number($("ark-slow-speed").value).toFixed(2) + "x";
+});
+
+function arkToggleSettings(open) {
+
+    arkStopPlayback();
+    arkCancelVoice();
+
+    $("ark-main-view").hidden = open;
+    $("ark-settings-view").hidden = !open;
+
+    $("ark-settings-open").setAttribute(
+        "aria-expanded", String(open)
+    );
+
+    if (open) {
+        arkRenderVoicePrefs();
+    }
+}
+
+$("ark-settings-open").addEventListener("click", () => {
+    arkToggleSettings($("ark-settings-view").hidden);
+});
+
+$("ark-settings-back").addEventListener("click", () => {
+    arkToggleSettings(false);
+});
+
+$("ark-settings-done").addEventListener("click", () => {
+    arkSaveVoicePrefs();
+    arkToggleSettings(false);
+});
+
+$("ark-test-en").addEventListener("click", () => {
+    arkSpeak(
+        "Hello! I want to improve my English.",
+        "en"
+    );
+});
+
+$("ark-test-ja").addEventListener("click", () => {
+    arkSpeak(
+        "\u3053\u3093\u306b\u3061\u306f\u3002" +
+        "\u65e5\u672c\u8a9e\u3092\u52c9\u5f37" +
+        "\u3057\u3066\u3044\u307e\u3059\u3002",
+        "ja"
+    );
+});
+
+[
+    "close", "minimize", "swap"
+].forEach(name => {
+    $(name).addEventListener("click", arkStopPlayback);
+});
+
+$("input").addEventListener("input", arkStopPlayback);
+
+sourceSelect.addEventListener("change", arkStopPlayback);
+targetSelect.addEventListener("change", arkStopPlayback);
+
+window.addEventListener("pagehide", arkStopPlayback);
+
+arkRenderVoicePrefs();

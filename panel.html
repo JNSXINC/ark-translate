@@ -10,34 +10,43 @@
   <header id="drag">
     <strong>ARK <span>TRANSLATE</span></strong>
     <div class="controls">
+      <button id="ark-settings-open" type="button"
+        title="Configura&#231;&#245;es"
+        aria-label="Configura&#231;&#245;es"
+        aria-expanded="false">&#9881;</button>
       <button id="minimize">-</button>
-      <button id="close">Ã—</button>
+      <button id="close">×</button>
     </div>
   </header>
 
-  <main>
+  <main id="ark-main-view">
     <div class="languages">
       <select id="source"></select>
-      <button id="swap" title="Inverter idiomas">â‡„</button>
+      <button id="swap" title="Inverter idiomas">⇄</button>
       <select id="target"></select>
     </div>
 
-    <textarea id="input" maxlength="500" placeholder="Digite uma palavra ou expressÃ£o..."></textarea>
+    <textarea id="input" maxlength="500" placeholder="Digite uma palavra ou expressão..."></textarea>
 
-    <div class="audio-controls">
+    <div class="audio-controls ark-source-audio">
   <button id="speak-source" title="Ouvir original">
     &#128266; Ouvir
   </button>
   <button id="speak-slow" title="Pronuncia lenta">
     &#128266; Devagar
   </button>
+<button id="voice-input" type="button"
+        title="Voice input">
+        &#127908; Falar
+      </button>
 </div>
+<small id="voice-status" role="status"></small>
 
-<button id="translate">Traduzir</button>
+    <button id="translate">Traduzir</button>
 
     <div class="result">
-      <label>TRADUÃ‡ÃƒO</label>
-      <div id="output">A traduÃ§Ã£o aparecerÃ¡ aqui.</div>
+      <label>TRADUÇÃO</label>
+      <div id="output">A tradução aparecerá aqui.</div>
 
 <div class="audio-controls">
   <button id="speak-target" title="Ouvir traducao">
@@ -47,13 +56,102 @@
     </div>
 
     <div class="result">
-      <label>COMPREENSÃƒO</label>
-      <div id="context">A explicaÃ§Ã£o aparecerÃ¡ aqui.</div>
+      <label>COMPREENSÃO</label>
+      <div id="context">A explicação aparecerá aqui.</div>
     </div>
 
-    <footer>ARK SYSTEM Â· v1.0.1</footer>
+    <footer>ARK SYSTEM · v1.1.0</footer>
   </main>
 
-  <script src="panel.js"></script>
+
+  <section id="ark-settings-view" hidden>
+
+    <div class="ark-settings-heading">
+      <button id="ark-settings-back" type="button"
+        aria-label="Voltar">&#8592;</button>
+      <strong>Configura&#231;&#245;es</strong>
+    </div>
+
+    <div class="ark-settings-card">
+
+      <div class="ark-settings-brand">
+        ARK VOICE
+        <small>LOCAL NEURAL ENGINE</small>
+      </div>
+
+      <label for="ark-voice-engine">Motor de voz</label>
+
+      <select id="ark-voice-engine">
+        <option value="neural">ARK Voice - Neural</option>
+        <option value="windows">Windows - Local</option>
+      </select>
+
+      <div id="ark-neural-settings">
+
+        <label for="ark-english-voice">Ingl&#234;s</label>
+
+        <select id="ark-english-voice">
+          <option value="af_heart">ARK Luna (US)</option>
+          <option value="af_aoede">ARK Aoede (US)</option>
+          <option value="af_bella">ARK Bella (US)</option>
+          <option value="af_sarah">ARK Sarah (US)</option>
+          <option value="am_adam">ARK Zero (US)</option>
+          <option value="am_liam">ARK Liam (US)</option>
+          <option value="am_puck">ARK Puck (US)</option>
+          <option value="am_santa">ARK Santa (US)</option>
+          <option value="bf_isabella">ARK Isabella (UK)</option>
+          <option value="bm_lewis">ARK Lewis (UK)</option>
+        </select>
+
+        <label for="ark-japanese-voice">Japon&#234;s</label>
+
+        <select id="ark-japanese-voice">
+          <option value="jf_alpha">ARK Sakura</option>
+        </select>
+
+        <label>Portugu&#234;s e outros idiomas</label>
+        <div class="ark-settings-info">Voz local do Windows</div>
+
+      </div>
+
+      <label for="ark-voice-speed">
+        Velocidade normal
+        <span id="ark-speed-value">1.00x</span>
+      </label>
+
+      <input id="ark-voice-speed"
+        type="range" min="0.5" max="1.5"
+        step="0.05" value="1">
+
+      <label for="ark-slow-speed">
+        Velocidade lenta
+        <span id="ark-slow-value">0.60x</span>
+      </label>
+
+      <input id="ark-slow-speed"
+        type="range" min="0.5" max="1"
+        step="0.05" value="0.6">
+
+      <button id="ark-test-en" type="button">
+        &#9654; Testar ingl&#234;s
+      </button>
+
+      <button id="ark-test-ja" type="button">
+        &#9654; Testar japon&#234;s
+      </button>
+
+      <div id="ark-settings-status" role="status"></div>
+
+    </div>
+
+    <button id="ark-settings-done" type="button">
+      Concluir
+    </button>
+
+    <footer>ARK SYSTEM</footer>
+
+  </section>
+
+<script src="panel.js"></script>
 </body>
 </html>

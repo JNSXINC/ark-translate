@@ -1,4 +1,4 @@
-﻿* {
+* {
   box-sizing: border-box;
 }
 
@@ -270,3 +270,324 @@ textarea {
     margin-top: 4px;
 }
 
+
+
+/* ARK-TRN-0093 */
+
+.ark-voice-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 8px;
+}
+
+#voice-input {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 7px;
+}
+
+#voice-input.recording {
+    color: #f87171;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, .12);
+}
+
+#voice-status {
+    font-size: 10px;
+    opacity: .8;
+    overflow-wrap: anywhere;
+}
+
+
+/* ARK-TRN-0105 - Liquid Glass Design System */
+
+:root {
+    color-scheme: dark;
+    --ark-glass: rgba(255,255,255,.055);
+    --ark-edge: rgba(255,255,255,.13);
+    --ark-text: #f1f3fa;
+    --ark-muted: #abb4c5;
+    --ark-accent: #b8c8ff;
+}
+
+html {
+    background: transparent;
+}
+
+body {
+    color: var(--ark-text);
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            rgba(100,130,210,.18),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 100% 80%,
+            rgba(100,85,180,.12),
+            transparent 55%
+        ),
+        rgba(15,19,29,.94);
+
+    backdrop-filter: blur(24px) saturate(145%);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+
+header {
+    background: linear-gradient(
+        125deg,
+        rgba(255,255,255,.12),
+        rgba(255,255,255,.025)
+    );
+    border-bottom: 1px solid var(--ark-edge);
+    box-shadow: inset 0 1px rgba(255,255,255,.09);
+}
+
+header span {
+    color: var(--ark-accent);
+}
+
+header .controls button {
+    padding: 3px 8px;
+    min-width: 26px;
+    height: 27px;
+    border-radius: 7px;
+}
+
+#ark-settings-open {
+    font-size: 16px;
+    line-height: 18px;
+}
+
+#ark-settings-open[aria-expanded="true"] {
+    color: #d7e0ff;
+    border-color: rgba(165,180,252,.5);
+    background: rgba(165,180,252,.14);
+}
+
+select, button, textarea {
+    color: var(--ark-text);
+    background: linear-gradient(
+        150deg,
+        rgba(255,255,255,.085),
+        rgba(255,255,255,.035)
+    );
+    border-color: var(--ark-edge);
+    box-shadow: inset 0 1px rgba(255,255,255,.045);
+    transition:
+        background .16s ease,
+        border-color .16s ease,
+        box-shadow .16s ease;
+}
+
+select option {
+    background: #202735;
+    color: #f4f6fc;
+}
+
+button:hover:not(:disabled) {
+    background: rgba(180,200,255,.13);
+    border-color: rgba(180,200,255,.34);
+}
+
+button:active:not(:disabled) {
+    box-shadow: inset 0 1px 5px rgba(0,0,0,.25);
+}
+
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid rgba(165,185,255,.75);
+    outline-offset: 2px;
+}
+
+textarea::placeholder {
+    color: #9da7b9;
+}
+
+#translate, #ark-settings-done {
+    color: #f6f8ff;
+    font-weight: 600;
+    background: linear-gradient(
+        135deg,
+        rgba(96,122,205,.55),
+        rgba(110,94,185,.36)
+    );
+    border: 1px solid rgba(177,195,255,.36);
+    box-shadow:
+        inset 0 1px rgba(255,255,255,.16),
+        0 3px 12px rgba(20,25,65,.15);
+}
+
+.result, .ark-settings-card {
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.075),
+        rgba(255,255,255,.025)
+    );
+    border: 1px solid var(--ark-edge);
+    border-radius: 10px;
+    box-shadow:
+        inset 0 1px rgba(255,255,255,.07),
+        0 4px 14px rgba(0,0,0,.10);
+}
+
+label {
+    color: var(--ark-muted);
+}
+
+#context {
+    color: #d0d6e3;
+}
+
+.audio-controls button {
+    color: var(--ark-accent);
+    border-color: var(--ark-edge);
+    background: rgba(255,255,255,.035);
+}
+
+.audio-controls button:hover {
+    background: rgba(165,185,255,.12);
+}
+
+.ark-dictionary-entry {
+    background: rgba(255,255,255,.025);
+    border-color: var(--ark-edge);
+}
+
+footer {
+    color: #8995aa;
+}
+
+main, #ark-settings-view {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(175,190,220,.25) transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(175,190,220,.25);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#ark-settings-view {
+    height: calc(100vh - 44px);
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.ark-settings-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ark-settings-heading button {
+    padding: 5px 10px;
+}
+
+.ark-settings-card {
+    padding: 12px;
+}
+
+.ark-settings-brand {
+    font-size: 13px;
+    color: var(--ark-accent);
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.ark-settings-brand small {
+    display: block;
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--ark-muted);
+    margin-top: 4px;
+}
+
+.ark-settings-card label {
+    margin: 12px 0 6px;
+    letter-spacing: .3px;
+    font-size: 11px;
+}
+
+.ark-settings-card select {
+    width: 100%;
+}
+
+.ark-settings-card input[type="range"] {
+    width: 100%;
+    accent-color: #a5b4fc;
+}
+
+.ark-settings-card label span {
+    float: right;
+    color: var(--ark-accent);
+}
+
+.ark-settings-info {
+    color: var(--ark-muted);
+    font-size: 12px;
+    padding: 9px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--ark-edge);
+}
+
+#ark-test-en, #ark-test-ja {
+    width: 100%;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+#ark-settings-status {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--ark-muted);
+    overflow-wrap: anywhere;
+}
+
+#ark-settings-done {
+    width: 100%;
+    margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+    }
+}
+
+
+/* ARK-TRN-0108 - Compact voice controls */
+
+.ark-source-audio {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+.ark-source-audio button,
+.ark-source-audio #voice-input {
+    padding: 5px 9px;
+    font-size: 11px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+
+#voice-status {
+    display: block;
+    margin-top: 4px;
+}
+
+#voice-status:empty,
+#speech-status:empty {
+    display: none;
+}

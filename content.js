@@ -34,7 +34,7 @@
 
   frame.src = panelUrl.href;
   frame.title = "ARK Translate";
-  frame.setAttribute("allow", "translator; language-detector");
+  frame.setAttribute("allow", "translator; language-detector; microphone");
 
   Object.assign(frame.style, {
     width: "100%",
@@ -121,4 +121,22 @@
   };
 
   window.addEventListener("message", handleMessage);
+
+  const handleShortcut = (event) => {
+
+    if (!host.isConnected) {
+      chrome.runtime.onMessage.removeListener(handleShortcut);
+      return;
+    }
+
+    if (event?.type !== "ARK_TOGGLE_MINIMIZE") return;
+
+    frame.contentWindow.postMessage(
+      { type: "ARK_TOGGLE_MINIMIZE" },
+      expectedOrigin
+    );
+  };
+
+  chrome.runtime.onMessage.addListener(handleShortcut);
+
 })();

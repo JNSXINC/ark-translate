@@ -1,4 +1,4 @@
-﻿chrome.action.onClicked.addListener(async (tab) => {
+chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
 
   let url;
@@ -61,5 +61,30 @@
       tabId: tab.id,
       title: "Painel indisponivel. Atualize a pagina."
     });
+  }
+});
+
+
+/* ARK-TRN-0093 */
+
+chrome.commands.onCommand.addListener(async (command) => {
+
+  if (command !== "ark-toggle-panel") return;
+
+  try {
+
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true
+    });
+
+    if (!tab?.id) return;
+
+    await chrome.tabs.sendMessage(tab.id, {
+      type: "ARK_TOGGLE_MINIMIZE"
+    });
+
+  } catch {
+    // Panel is not open.
   }
 });
